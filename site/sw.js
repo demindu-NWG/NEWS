@@ -1,4 +1,4 @@
-const CACHE_NAME = 'puwath-v3';
+const CACHE_NAME = 'puwath-v4';
 const SHELL_FILES = ['./', './manifest.json'];
 
 self.addEventListener('install', event => {
@@ -24,6 +24,22 @@ self.addEventListener('fetch', event => {
   if (request.method !== 'GET') return;
   const url = new URL(request.url);
   if (url.origin !== self.location.origin) return;
+
+  if (request.mode === 'navigate') {
+    event.respondWith((async () => {
+      try {
+        const fresh = await fetch(request, { cache: 'no-store' });
+        if (fresh && fresh.ok) {
+          const cache = await caches.open(CACHE_NAME);
+          await cache.put('./', fresh.clone());
+        }
+        return fresh;
+      } catch (_) {
+        return (await caches.match(request)) || (await caches.match('./'));
+      }
+    })());
+    return;
+  }
 
   if (url.pathname.endsWith('/news.json') || url.pathname.endsWith('news.json')) {
     event.respondWith((async () => {
