@@ -6,13 +6,13 @@ import xml.etree.ElementTree as ET
 from email.utils import parsedate_to_datetime
 
 FEEDS = [
-    ("අද දෙරණ",     "https://" + "sinhala.adaderana.lk/rss.php",     "site:sinhala.adaderana.lk"),
-    ("BBC සිංහල",   "https://" + "feeds.bbci.co.uk/sinhala/rss.xml", None),
-    ("දිනමිණ",      "https://" + "www.dinamina.lk/feed/",            "site:dinamina.lk"),
-    ("හිරු නිව්ස්",   "https://" + "www.hirunews.lk/rss/sinhala.xml",  "site:hirunews.lk"),
-    ("ලංකා පුවත්",   "https://" + "sinhala.lankapuvath.lk/feed/",     "site:sinhala.lankapuvath.lk"),
-    ("Newswire",    "https://" + "sinhala.newswire.lk/feed/",        None),
-    ("Lanka Truth", "https://" + "https://lankatruth.com",     None),
+    ("අද දෙරණ",     "https://" + "sinhala.adaderana.lk" + "/rss.php",     "site:sinhala.adaderana.lk"),
+    ("BBC සිංහල",   "https://" + "feeds.bbci.co.uk" + "/sinhala/rss.xml", None),
+    ("දිනමිණ",      "https://" + "www.dinamina.lk" + "/feed/",            "site:dinamina.lk"),
+    ("හිරු නිව්ස්",   "https://" + "www.hirunews.lk" + "/rss/sinhala.xml",  "site:hirunews.lk"),
+    ("ලංකා පුවත්",   "https://" + "sinhala.lankapuvath.lk" + "/feed/",     "site:sinhala.lankapuvath.lk"),
+    ("Newswire",    "https://" + "sinhala.newswire.lk" + "/feed/",        None),
+    ("Lanka Truth", "https://" + "lankatruth.com" + "/si/?feed=rss2",     None),
 ]
 
 BLOCK = ["ගොසිප්", "නිළිය", "නළුවා", "නිළියක", "චිත්‍රපට", "ටෙලි", "සුරූපී", "විවාහ ජීවිත",
@@ -36,14 +36,14 @@ def fetch(url):
 
 def gnews_url(query):
     q = urllib.parse.quote(query)
-    return "https://" + f"https://google.com{q}&hl=si&gl=LK&ceid=LK:si"
+    return "https://" + "https://google.com" + f"/rss/search?q={q}&hl=si&gl=LK&ceid=LK:si"
 
 def translate_text(text, target_lang):
     if not text or not text.strip():
         return ""
     try:
         q = urllib.parse.quote(text[:450])
-        url = "https://" + f"https://googleapis.com{target_lang}&dt=t&q={q}"
+        url = "https://" + "https://googleapis.com" + f"/translate_a/single?client=gtx&sl=auto&tl={target_lang}&dt=t&q={q}"
         data = json.loads(fetch(url).decode("utf-8"))
         return "".join(part[0] for part in data[0] if part[0])
     except Exception:
