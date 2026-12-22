@@ -2,9 +2,8 @@
 """Build a multilingual, category-based news digest for GitHub Pages.
 
 Uses public RSS/Atom feeds and Google News RSS search feeds. No API key or
-third-party Python package is required. Translation uses Google's public
-translate endpoint; if it is unavailable, the original headline is retained
-and the JSON marks that translation as unavailable.
+third-party Python package is required. Translation tries Google's public
+endpoint and then MyMemory; original text is retained if both are unavailable.
 """
 from __future__ import annotations
 
@@ -31,8 +30,10 @@ SITE.mkdir(parents=True, exist_ok=True)
 
 MAX_PER_FEED = 18
 MAX_PER_CATEGORY = 9
-MAX_TOTAL = 55
+MAX_TOTAL = 48
 REQUEST_TIMEOUT = 16
+TRANSLATION_TIMEOUT = 8
+TRANSLATION_CACHE_FILE = ROOT / "translation_cache.json"
 
 HEADERS = {
     "User-Agent": "Mozilla/5.0 (compatible; DailyNewsDigest/2.0; +https://github.com/demindu-NWG/NEWS)",
@@ -150,6 +151,38 @@ def parse_date(raw: str) -> dt.datetime:
     return dt.datetime.now(dt.timezone.utc)
 
 
+def valid_http_url(value: str) -> str:
+    value = (value or "").strip()
+    return value if value.startswith(("https://", "http://")) else ""
+
+
+def image_from_item(item: ET.Element, summary_raw: str = "") -> str:
+    """Find a publisher-provided thumbnail in common RSS media fields."""
+    for node in item.iter():
+        tag = local_name(node.tag)
+        if tag == "img":
+            candidate = valid_http_url(node.attrib.get("src", ""))
+            if candidate:
+                return candidate
+        namespace = node.tag.lower()
+        is_media_thumbnail = tag == "thumbnail" and "url" in node.attrib
+        is_media_content = tag == "content" and any(marker in namespace for marker in ("mrss", "media"))
+        if is_media_thumbnail or is_media_content:
+            candidate = valid_http_url(node.attrib.get("url", ""))
+            if candidate:
+                return candidate
+        if tag == "enclosure":
+            mime = (node.attrib.get("type") or "").lower()
+            candidate = valid_http_url(node.attrib.get("url", ""))
+            if candidate and mime.startswith("image/"):
+                return candidate
+    # Some RSS publishers put a lead image directly inside description HTML.
+    match = re.search(r"<img\b[^>]*?src=[\"']([^\"']+)[\"']", summary_raw or "", re.I)
+    if match:
+        return valid_http_url(html.unescape(match.group(1)))
+    return ""
+
+
 def parse_feed(xml_bytes: bytes, feed: Feed) -> list[dict[str, Any]]:
     root = ET.fromstring(xml_bytes)
     entries = [node for node in root.iter() if local_name(node.tag) in {"item", "entry"}]
@@ -162,8 +195,17 @@ def parse_feed(xml_bytes: bytes, feed: Feed) -> list[dict[str, Any]]:
                 link = (child.attrib.get("href") or child.text or "").strip()
                 if child.attrib.get("rel") == "alternate" or not child.attrib.get("rel"):
                     break
-        summary_raw = child_text(item, {"description", "summary", "encoded", "content"})
-        summary = clean_text(summary_raw)[:500]
+        # Prefer the richest feed-provided excerpt (some feeds include a short
+        # description and a longer content:encoded field). The final preview is
+        # still clipped to a short excerpt rather than copying a full article.
+        summary_candidates = [
+            "".join(child.itertext()).strip()
+            for child in list(item)
+            if local_name(child.tag) in {"description", "summary", "encoded", "content"}
+        ]
+        summary_raw = max(summary_candidates, key=len, default="")
+        summary = clean_text(summary_raw)[:700]
+        image_url = image_from_item(item, summary_raw)
         if not title or not link.startswith(("http://", "https://")):
             continue
 
@@ -176,6 +218,7 @@ def parse_feed(xml_bytes: bytes, feed: Feed) -> list[dict[str, Any]]:
             "link": link,
             "source": source,
             "category": feed.category,
+            "image_url": image_url,
             "when": parse_date(date_raw),
         })
     return parsed
@@ -244,7 +287,86 @@ def cluster_stories(items: list[dict[str, Any]]) -> list[dict[str, Any]]:
     return clusters
 
 
-_TRANSLATION_CACHE: dict[tuple[str, str], str | None] = {}
+_TRANSLATION_CACHE: dict[str, str] = {}
+_PROVIDER_FAILURES = {"google": 0, "mymemory": 0}
+_DISABLED_PROVIDERS: set[str] = set()
+
+
+def load_translation_cache() -> None:
+    try:
+        raw = json.loads(TRANSLATION_CACHE_FILE.read_text(encoding="utf-8"))
+        if isinstance(raw, dict):
+            _TRANSLATION_CACHE.update({str(k): str(v) for k, v in raw.items() if isinstance(v, str)})
+    except (OSError, json.JSONDecodeError):
+        pass
+
+
+def save_translation_cache() -> None:
+    try:
+        # Keep the cache bounded; newest insertions are retained.
+        if len(_TRANSLATION_CACHE) > 5000:
+            recent = list(_TRANSLATION_CACHE.items())[-5000:]
+            _TRANSLATION_CACHE.clear()
+            _TRANSLATION_CACHE.update(recent)
+        TRANSLATION_CACHE_FILE.write_text(
+            json.dumps(_TRANSLATION_CACHE, ensure_ascii=False), encoding="utf-8"
+        )
+    except OSError as exc:
+        print(f"Could not save translation cache: {exc}", file=sys.stderr)
+
+
+def _google_translate(text: str, target_language: str) -> str:
+    params = urllib.parse.urlencode({
+        "client": "gtx", "sl": "auto", "tl": target_language,
+        "dt": "t", "ie": "UTF-8", "oe": "UTF-8", "q": text[:900],
+    })
+    url = f"https://translate.googleapis.com/translate_a/single?{params}"
+    request = urllib.request.Request(url, headers={
+        **HEADERS, "Accept": "application/json,text/plain,*/*",
+        "Referer": "https://translate.google.com/",
+    })
+    with urllib.request.urlopen(request, timeout=TRANSLATION_TIMEOUT) as response:
+        data = json.loads(response.read().decode("utf-8"))
+    translated = "".join(
+        part[0] for part in (data[0] or [])
+        if isinstance(part, list) and part and isinstance(part[0], str)
+    ).strip()
+    return translated
+
+
+def _mymemory_translate(text: str, target_language: str) -> str:
+    source_language = "si" if has_sinhala(text) else "en"
+    pair = f"{source_language}|{target_language}"
+    # MyMemory accepts shorter query strings reliably; split longer RSS excerpts.
+    chunks: list[str] = []
+    remaining = text.strip()
+    while remaining:
+        if len(remaining) <= 420:
+            chunks.append(remaining)
+            break
+        cut = remaining.rfind(" ", 0, 420)
+        if cut < 220:
+            cut = 420
+        chunks.append(remaining[:cut].strip())
+        remaining = remaining[cut:].strip()
+
+    translated_chunks: list[str] = []
+    for chunk in chunks:
+        params = urllib.parse.urlencode({"q": chunk, "langpair": pair})
+        request = urllib.request.Request(
+            f"https://api.mymemory.translated.net/get?{params}", headers=HEADERS
+        )
+        with urllib.request.urlopen(request, timeout=TRANSLATION_TIMEOUT) as response:
+            data = json.loads(response.read().decode("utf-8"))
+        if int(data.get("responseStatus", 200)) != 200:
+            raise ValueError(f"MyMemory status {data.get('responseStatus')}")
+        translated = str((data.get("responseData") or {}).get("translatedText") or "").strip()
+        if not translated or translated.casefold() == chunk.casefold():
+            raise ValueError("No translated text returned")
+        translated_chunks.append(html.unescape(translated))
+        if len(chunks) > 1:
+            time.sleep(0.25)
+    return " ".join(translated_chunks)
 
 
 def translate_text(text: str, target_language: str) -> str | None:
@@ -253,32 +375,38 @@ def translate_text(text: str, target_language: str) -> str | None:
         return ""
     if (target_language == "si" and has_sinhala(text)) or (target_language == "en" and not has_sinhala(text)):
         return text
-    key = (target_language, text)
-    if key in _TRANSLATION_CACHE:
-        return _TRANSLATION_CACHE[key]
+    cache_key = hashlib.sha256((target_language + "\0" + text).encode("utf-8")).hexdigest()
+    cached = _TRANSLATION_CACHE.get(cache_key)
+    if cached:
+        return cached
 
-    params = urllib.parse.urlencode({
-        "client": "gtx", "sl": "auto", "tl": target_language,
-        "dt": "t", "ie": "UTF-8", "oe": "UTF-8", "q": text[:900],
-    })
-    url = f"https://translate.googleapis.com/translate_a/single?{params}"
-    for attempt in range(2):
-        try:
-            payload = fetch_bytes(url)
-            data = json.loads(payload.decode("utf-8"))
-            translated = "".join(
-                part[0] for part in (data[0] or [])
-                if isinstance(part, list) and part and isinstance(part[0], str)
-            ).strip()
-            if translated:
-                _TRANSLATION_CACHE[key] = translated
-                time.sleep(0.12)
-                return translated
-        except Exception as exc:
-            if attempt == 1:
-                print(f"Translation failed ({target_language}): {type(exc).__name__}", file=sys.stderr)
-            time.sleep(0.4 * (attempt + 1))
-    _TRANSLATION_CACHE[key] = None
+    # Use Google Translate first, then MyMemory. A small circuit breaker avoids
+    # spending minutes retrying a provider that is currently unavailable.
+    providers = (("google", _google_translate, 2), ("mymemory", _mymemory_translate, 1))
+    for provider_name, provider, attempts in providers:
+        if provider_name in _DISABLED_PROVIDERS:
+            continue
+        for attempt in range(attempts):
+            try:
+                translated = provider(text, target_language)
+                if translated:
+                    _TRANSLATION_CACHE[cache_key] = translated
+                    _PROVIDER_FAILURES[provider_name] = 0
+                    time.sleep(0.16)
+                    return translated
+                raise ValueError("Empty translation")
+            except Exception as exc:
+                _PROVIDER_FAILURES[provider_name] += 1
+                print(
+                    f"Translation provider {provider_name} failed ({target_language}): "
+                    f"{type(exc).__name__}: {str(exc)[:90]}",
+                    file=sys.stderr,
+                )
+                if _PROVIDER_FAILURES[provider_name] >= 2:
+                    _DISABLED_PROVIDERS.add(provider_name)
+                    print(f"Translation provider {provider_name} temporarily disabled for this run", file=sys.stderr)
+                    break
+                time.sleep(0.35 * (attempt + 1))
     return None
 
 
@@ -292,23 +420,27 @@ def score_cluster(cluster: dict[str, Any], now: dt.datetime) -> float:
 
 def make_story(cluster: dict[str, Any], now: dt.datetime) -> dict[str, Any]:
     entries = sorted(cluster["items"], key=lambda row: row["when"], reverse=True)
-    best_title = entries[0]["title"]
-    best_summary = max(entries, key=lambda row: len(row["summary"] or ""))["summary"]
-    # Keep excerpts brief; link to the original publisher for the full article.
-    raw_title = best_title[:260]
-    raw_summary = (best_summary or best_title)[:420]
+    title_entry = entries[0]
+    summary_entry = max(entries, key=lambda row: len(row["summary"] or ""))
+    raw_title = (title_entry["title"] or "")[:260]
+    raw_summary = (summary_entry["summary"] or raw_title)[:650]
 
-    title_si = raw_title if has_sinhala(raw_title) else translate_text(raw_title, "si")
-    title_en = translate_text(raw_title, "en") if has_sinhala(raw_title) else raw_title
-    summary_si = raw_summary if has_sinhala(raw_summary) else translate_text(raw_summary, "si")
-    summary_en = translate_text(raw_summary, "en") if has_sinhala(raw_summary) else raw_summary
+    # Avoid translating the same text twice when the RSS description repeats the headline.
+    def translated_pair(raw: str) -> tuple[str | None, str | None]:
+        if has_sinhala(raw):
+            return raw, translate_text(raw, "en")
+        return translate_text(raw, "si"), raw
 
-    title_si_ok = bool(title_si)
-    title_en_ok = bool(title_en)
-    summary_si_ok = bool(summary_si)
-    summary_en_ok = bool(summary_en)
+    title_si, title_en = translated_pair(raw_title)
+    if raw_summary.strip() == raw_title.strip():
+        summary_si, summary_en = title_si, title_en
+    else:
+        summary_si, summary_en = translated_pair(raw_summary)
 
-    # Preserve original content on a translation outage rather than hiding a story.
+    translation_detail = {
+        "si": {"title": bool(title_si), "summary": bool(summary_si)},
+        "en": {"title": bool(title_en), "summary": bool(summary_en)},
+    }
     title_si = title_si or raw_title
     title_en = title_en or raw_title
     summary_si = summary_si or raw_summary
@@ -321,6 +453,7 @@ def make_story(cluster: dict[str, Any], now: dt.datetime) -> dict[str, Any]:
 
     newest = max(entry["when"] for entry in entries)
     source_count = len(unique_sources)
+    image_url = next((entry.get("image_url") for entry in entries if entry.get("image_url")), "")
     return {
         "id": hashlib.sha1((cluster["category"] + "\0" + raw_title.casefold()).encode("utf-8")).hexdigest()[:12],
         "category": cluster["category"],
@@ -330,10 +463,12 @@ def make_story(cluster: dict[str, Any], now: dt.datetime) -> dict[str, Any]:
         "summary_en": summary_en,
         "original_title": raw_title,
         "original_summary": raw_summary,
+        "image_url": image_url,
         "translation": {
-            "si": title_si_ok and summary_si_ok,
-            "en": title_en_ok and summary_en_ok,
+            "si": bool(translation_detail["si"]["title"] and translation_detail["si"]["summary"]),
+            "en": bool(translation_detail["en"]["title"] and translation_detail["en"]["summary"]),
         },
+        "translation_detail": translation_detail,
         "sources": list(unique_sources.values()),
         "count": source_count,
         "score": round(score_cluster(cluster, now), 2),
@@ -342,6 +477,7 @@ def make_story(cluster: dict[str, Any], now: dt.datetime) -> dict[str, Any]:
 
 
 def main() -> int:
+    load_translation_cache()
     now = dt.datetime.now(dt.timezone.utc)
     all_items: list[dict[str, Any]] = []
     statuses: dict[str, str] = {}
@@ -377,6 +513,7 @@ def main() -> int:
 
     stories = [make_story(cluster, now) for cluster in selected]
     stories.sort(key=lambda story: (story["score"], story["when"]), reverse=True)
+    save_translation_cache()
 
     successful_feeds = sum(1 for status in statuses.values() if status.startswith("OK"))
     for feed_name in sorted(statuses):
