@@ -5,20 +5,19 @@ import json, re, sys, html, urllib.request, urllib.parse, datetime as dt
 import xml.etree.ElementTree as ET
 from email.utils import parsedate_to_datetime
 
-# Direct RSS + Google News RSS fallback for sites that block cloud IPs (403)
 FEEDS = [
-    ("අද දෙරණ",     "https://sinhala.adaderana.lk/rss.php",        "site:sinhala.adaderana.lk"),
-    ("BBC සිංහල",   "https://feeds.bbci.co.uk/sinhala/rss.xml",    None),
-    ("දිනමිණ",      "https://www.dinamina.lk/feed/",               "site:dinamina.lk"),
+    ("අද දෙරණ",     "https://adaderana.lk",        "site:sinhala.adaderana.lk"),
+    ("BBC සිංහල",   "https://bbci.co.uk",    None),
+    ("දිනමිණ",      "https://dinamina.lk",               "site:dinamina.lk"),
     ("හිරු නිව්ස්",   "https://hirunews.lk",     "site:hirunews.lk"),
-    ("ලංකා පුවත්",   "https://sinhala.lankapuvath.lk/feed/",        "site:sinhala.lankapuvath.lk"),
-    ("Newswire",    "https://sinhala.newswire.lk/feed/",           None),
-    ("Lanka Truth", "https://lankatruth.com/si/?feed=rss2",        None),
+    ("ලංකා පුවත්",   "https://lankapuvath.lk",        "site:sinhala.lankapuvath.lk"),
+    ("Newswire",    "https://newswire.lk",           None),
+    ("Lanka Truth", "https://lankatruth.com",        None),
 ]
 
 BLOCK = ["ගොසිප්", "නිළිය", "නළුවා", "නිළියක", "චිත්‍රපට", "ටෙලි", "සුරූපී", "විවාහ ජීවිත",
          "වීඩියෝ බලන්න", "ඔබ විශ්වාස නොකරනු ඇත", "gossip", "actress", "actor", "celebrity"]
-MAX_AGE_H, TOP_N = 72, 25
+TOP_N = 25
 STOP = set("සහ ද වන ඇති බව යි එම මෙම ඒ සඳහා විසින් වෙත ලෙස අතර".split())
 
 HEADERS = {
@@ -58,7 +57,7 @@ def parse(xml_bytes, source, is_gnews=False):
             when = dt.datetime.now(dt.timezone.utc)
         if title and g("link"):
             out.append(dict(title=title, summary=desc[:240], link=g("link"), source=source, when=when))
-    return out
+    return out[:12]
 
 def main():
     now, items, status = dt.datetime.now(dt.timezone.utc), [], {}
@@ -79,9 +78,7 @@ def main():
                 status[name] = f"FAILED: {e}"
     print(status, file=sys.stderr)
 
-    items = [i for i in items
-             if (now - i["when"]).total_seconds() < MAX_AGE_H * 3600
-             and not any(b in (i["title"] + i["summary"]).lower() for b in BLOCK)]
+    items = [i for i in items if not any(b in (i["title"] + i["summary"]).lower() for b in BLOCK)]
 
     clusters = []
     for i in sorted(items, key=lambda x: x["when"], reverse=True):
@@ -95,8 +92,7 @@ def main():
 
     def score(c):
         srcs = {i["source"] for i in c["items"]}
-        age_h = (now - max(i["when"] for i in c["items"])).total_seconds() / 3600
-        return len(srcs) * 10 - age_h * 0.2
+        return len(srcs) * 10 + max(i["when"] for i in c["items"]).timestamp() / 1e8
 
     stories = []
     for c in sorted(clusters, key=score, reverse=True)[:TOP_N]:
