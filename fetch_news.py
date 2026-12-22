@@ -64,6 +64,8 @@ def main():
     for name, url, fallback_query in FEEDS:
         try:
             got = parse(fetch(url), name)
+            if not got and fallback_query:
+                raise ValueError("Empty feed")
             status[name] = f"Direct: {len(got)}"
             items += got
         except Exception as e:
