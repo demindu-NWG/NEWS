@@ -27,8 +27,23 @@ jobs:
         with:
           python-version: "3.12"
 
+      - name: Restore translation cache
+        uses: actions/cache/restore@v4
+        with:
+          path: translation_cache.json
+          key: daily-news-translations-${{ runner.os }}-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: |
+            daily-news-translations-${{ runner.os }}-
+
       - name: Collect and prepare news
         run: python fetch_news.py
+
+      - name: Save translation cache
+        if: always()
+        uses: actions/cache/save@v4
+        with:
+          path: translation_cache.json
+          key: daily-news-translations-${{ runner.os }}-${{ github.run_id }}-${{ github.run_attempt }}
 
       - name: Upload Pages artifact
         uses: actions/upload-pages-artifact@v3
