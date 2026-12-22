@@ -6,13 +6,13 @@ import xml.etree.ElementTree as ET
 from email.utils import parsedate_to_datetime
 
 FEEDS = [
-    ("අද දෙරණ",     "https://adaderana.lk",        "site:sinhala.adaderana.lk"),
-    ("BBC සිංහල",   "https://bbci.co.uk",    None),
-    ("දිනමිණ",      "https://dinamina.lk",               "site:dinamina.lk"),
-    ("හිරු නිව්ස්",   "https://hirunews.lk",     "site:hirunews.lk"),
-    ("ලංකා පුවත්",   "https://lankapuvath.lk",        "site:sinhala.lankapuvath.lk"),
-    ("Newswire",    "https://newswire.lk",           None),
-    ("Lanka Truth", "https://lankatruth.com",        None),
+    ("අද දෙරණ",     "https://adaderana.lk" + "/rss.php",        "site:sinhala.adaderana.lk"),
+    ("BBC සිංහල",   "https://bbci.co.uk" + "/sinhala/rss.xml",    None),
+    ("දිනමිණ",      "https://dinamina.lk" + "/feed/",               "site:dinamina.lk"),
+    ("හිරු නිව්ස්",   "https://hirunews.lk" + "/rss/sinhala.xml",     "site:hirunews.lk"),
+    ("ලංකා පුවත්",   "https://lankapuvath.lk" + "/feed/",        "site:sinhala.lankapuvath.lk"),
+    ("Newswire",    "https://newswire.lk" + "/feed/",           None),
+    ("Lanka Truth", "https://lankatruth.com" + "/si/?feed=rss2",        None),
 ]
 
 BLOCK = ["ගොසිප්", "නිළිය", "නළුවා", "නිළියක", "චිත්‍රපට", "ටෙලි", "සුරූපී", "විවාහ ජීවිත",
@@ -36,7 +36,8 @@ def fetch(url):
 
 def gnews_url(query):
     q = urllib.parse.quote(query)
-    return f"https://google.com{q}&hl=si&gl=LK&ceid=LK:si"
+    base = "https://google.com" + "/rss/search?q="
+    return f"{base}{q}&hl=si&gl=LK&ceid=LK:si"
 
 def parse(xml_bytes, source, is_gnews=False):
     root, out = ET.fromstring(xml_bytes), []
