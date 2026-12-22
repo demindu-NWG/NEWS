@@ -1,330 +1,191 @@
 <!doctype html>
 <html lang="si">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>අද පුවත් | Today's News</title>
-<link rel="manifest" href="manifest.json">
-<link rel="icon" href="icon.svg">
-<meta name="theme-color" content="#0f2942">
-<style>
-@import url('https://googleapis.com');
-:root{
-  --bg:#f4f6f9;
-  --fg:#111827;
-  --mut:#4b5563;
-  --card:#ffffff;
-  --line:#e5e7eb;
-  --primary-light:#e0e7ff;
-  --accent:#1d4ed8;
-  --gold:#d97706;
-  --gold-bg:#fef3c7;
-  --chip-bg:#f3f4f6;
-  --shadow:0 2px 8px rgba(0,0,0,0.04);
-}
-[data-theme="dark"]{
-  --bg:#0b0f17;
-  --fg:#f3f4f6;
-  --mut:#9ca3af;
-  --card:#151c28;
-  --line:#263042;
-  --primary-light:#1e3a5f;
-  --accent:#60a5fa;
-  --gold:#fbbf24;
-  --gold-bg:rgba(251,191,36,0.12);
-  --chip-bg:#1f2937;
-  --shadow:0 4px 12px rgba(0,0,0,0.25);
-}
-*{box-sizing:border-box}
-body{
-  margin:0;
-  background:var(--bg);
-  color:var(--fg);
-  font-family:"Noto Sans Sinhala","Inter",system-ui,-apple-system,sans-serif;
-  line-height:1.65;
-}
-header{
-  background:linear-gradient(135deg,#0f2942 0%,#1e4976 100%);
-  color:#fff;
-  padding:18px 16px 16px;
-  position:sticky;
-  top:0;
-  z-index:50;
-  box-shadow:0 2px 10px rgba(0,0,0,0.15);
-}
-.header-inner{max-width:760px;margin:0 auto}
-.top-bar{display:flex;justify-content:space-between;align-items:center;gap:12px}
-.brand h1{margin:0;font-size:1.35rem;font-weight:700}
-.brand p{margin:2px 0 0;opacity:.82;font-size:.78rem}
-.controls{display:flex;align-items:center;gap:8px}
-.btn-pill{
-  background:rgba(255,255,255,0.14);
-  color:#fff;
-  border:1px solid rgba(255,255,255,0.28);
-  border-radius:999px;
-  padding:6px 13px;
-  font:600 .8rem/1 "Noto Sans Sinhala","Inter",sans-serif;
-  cursor:pointer;
-  white-space:nowrap;
-}
-.btn-pill:hover{background:rgba(255,255,255,0.26)}
-.btn-icon{padding:6px 10px;font-size:.9rem}
-.search-wrap{margin-top:12px;position:relative}
-.search-wrap input{
-  width:100%;
-  background:rgba(255,255,255,0.13);
-  border:1px solid rgba(255,255,255,0.22);
-  border-radius:10px;
-  padding:8px 14px 8px 36px;
-  color:#fff;
-  font:400 .88rem "Noto Sans Sinhala","Inter",sans-serif;
-  outline:none;
-}
-.search-wrap input::placeholder{color:rgba(255,255,255,0.65)}
-.search-icon{position:absolute;left:12px;top:50%;transform:translateY(-50%);opacity:0.75;font-size:.9rem;pointer-events:none}
-.filters-bar{background:var(--card);border-bottom:1px solid var(--line);padding:10px 16px;overflow-x:auto;scrollbar-width:none}
-.filters-bar::-webkit-scrollbar{display:none}
-.filters-inner{max-width:760px;margin:0 auto;display:flex;gap:8px}
-.filter-chip{
-  background:var(--chip-bg);
-  color:var(--mut);
-  border:1px solid transparent;
-  border-radius:999px;
-  padding:5px 14px;
-  font:600 .8rem "Noto Sans Sinhala","Inter",sans-serif;
-  cursor:pointer;
-  white-space:nowrap;
-}
-.filter-chip.active{background:#0f2942;color:#fff}
-[data-theme="dark"] .filter-chip.active{background:#3b82f6;color:#fff}
-main{max-width:760px;margin:0 auto;padding:16px}
-.stats-row{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;font-size:.8rem;color:var(--mut)}
-article{
-  background:var(--card);
-  border:1px solid var(--line);
-  border-radius:14px;
-  padding:16px 18px;
-  margin-bottom:14px;
-  box-shadow:var(--shadow);
-}
-article.featured{border-left:4px solid var(--gold)}
-.card-meta{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px;flex-wrap:wrap}
-.badge{
-  display:inline-flex;
-  align-items:center;
-  gap:4px;
-  font-size:.73rem;
-  font-weight:700;
-  color:var(--gold);
-  background:var(--gold-bg);
-  padding:2px 10px;
-  border-radius:999px;
-}
-.time-tag{font-size:.75rem;color:var(--mut)}
-article h2{margin:0 0 8px;font-size:1.08rem;font-weight:700;line-height:1.48;color:var(--fg)}
-article p{margin:0 0 14px;color:var(--mut);font-size:.92rem;line-height:1.6}
-.src-list{display:flex;flex-wrap:wrap;gap:8px;padding-top:10px;border-top:1px solid var(--line)}
-.src-link{
-  display:inline-flex;
-  align-items:center;
-  gap:5px;
-  font-size:.78rem;
-  font-weight:600;
-  color:var(--accent);
-  background:var(--chip-bg);
-  border-radius:8px;
-  padding:4px 11px;
-  text-decoration:none;
-}
-.empty{color:var(--mut);text-align:center;padding:50px 16px;background:var(--card);border-radius:14px;border:1px dashed var(--line)}
-</style>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#10243a">
+  <meta name="description" content="ලංකාවේ සහ ලෝකයේ වැදගත්ම පුවත් එකම තැනකින්.">
+  <title>අද පුවත් — Daily News Brief</title>
+  <link rel="manifest" href="./manifest.json">
+  <link rel="icon" href="./icon.svg" type="image/svg+xml">
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+Sinhala:wght@400;500;600;700;800&display=swap');
+    :root{color-scheme:light;--bg:#f4f6f8;--surface:#fff;--surface-2:#f8fafc;--ink:#172334;--muted:#697789;--line:#e5eaf0;--navy:#10243a;--navy-2:#193a58;--accent:#e09a43;--accent-soft:#fff3e2;--blue:#2f6592;--green:#1f875e;--shadow:0 8px 28px rgba(20,39,59,.055);--radius:18px}
+    [data-theme="dark"]{color-scheme:dark;--bg:#0c1420;--surface:#121e2d;--surface-2:#172536;--ink:#edf3fa;--muted:#a4b2c2;--line:#25374b;--navy:#0b1725;--navy-2:#132940;--accent:#efb45f;--accent-soft:#3a2d1b;--blue:#8dbce8;--green:#64c49b;--shadow:0 8px 28px rgba(0,0,0,.18)}
+    *{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:var(--bg);color:var(--ink);font-family:"Noto Sans Sinhala",Inter,system-ui,sans-serif;line-height:1.6}button,input{font:inherit}button{cursor:pointer}a{color:inherit}
+    .topline{height:4px;background:linear-gradient(90deg,var(--accent),#e8c58e 45%,var(--blue))}.masthead{background:var(--navy);color:#fff}.masthead-inner{max-width:1320px;margin:auto;padding:20px 28px 18px}.masthead-row{display:flex;align-items:center;justify-content:space-between;gap:20px}.brand{display:flex;align-items:center;gap:13px;min-width:0}.brand-mark{width:46px;height:46px;border-radius:14px;background:linear-gradient(145deg,#f2bd6d,#d88a36);color:#17283c;display:grid;place-items:center;font-size:23px;font-weight:900;box-shadow:0 5px 18px #0003}.brand h1{font-size:1.45rem;line-height:1.25;margin:0;font-weight:800;letter-spacing:-.02em}.brand p{margin:3px 0 0;color:#b8c7d7;font:500 .72rem Inter,sans-serif;letter-spacing:.15em;text-transform:uppercase}.header-actions{display:flex;align-items:center;gap:9px}.icon-btn,.lang-btn{border:1px solid #ffffff33;background:#ffffff12;color:#fff;border-radius:999px;padding:9px 13px;font-size:.82rem;font-weight:700}.icon-btn:hover,.lang-btn:hover{background:#ffffff22}.search-row{display:flex;gap:10px;margin-top:18px}.search-box{position:relative;flex:1}.search-box span{position:absolute;left:15px;top:50%;transform:translateY(-50%);opacity:.72}.search-box input{width:100%;height:44px;border:1px solid #ffffff30;border-radius:12px;padding:0 16px 0 44px;background:#ffffff12;color:#fff;outline:none}.search-box input::placeholder{color:#b7c5d3}.refresh-btn{border:0;border-radius:12px;padding:0 17px;background:var(--accent);color:#17283c;font-weight:800}.refresh-btn:disabled{opacity:.65;cursor:wait}
+    .meta-strip{background:var(--surface);border-bottom:1px solid var(--line)}.meta-inner{max-width:1320px;margin:auto;padding:10px 28px;display:flex;align-items:center;justify-content:space-between;gap:12px;color:var(--muted);font-size:.78rem}.live-state{display:flex;align-items:center;gap:8px}.live-dot{width:8px;height:8px;border-radius:50%;background:#35a878;box-shadow:0 0 0 4px #35a8781a}.meta-right{display:flex;gap:14px;align-items:center}
+    .page{max-width:1320px;margin:0 auto;padding:25px 28px 48px}.section-nav{display:flex;align-items:center;gap:8px;overflow:auto;padding:0 0 18px;scrollbar-width:none}.section-nav::-webkit-scrollbar{display:none}.nav-chip{white-space:nowrap;border:1px solid var(--line);background:var(--surface);color:var(--muted);border-radius:999px;padding:8px 15px;font-size:.82rem;font-weight:700;transition:.16s}.nav-chip:hover{border-color:var(--blue);color:var(--blue)}.nav-chip.active{background:var(--navy-2);border-color:var(--navy-2);color:#fff}.nav-chip.saved.active{background:var(--accent);border-color:var(--accent);color:#1d2a38}
+    .section-heading{display:flex;align-items:end;justify-content:space-between;gap:12px;margin:5px 0 16px}.eyebrow{font:800 .68rem Inter,sans-serif;letter-spacing:.15em;text-transform:uppercase;color:var(--blue)}.section-heading h2{margin:4px 0 0;font-size:1.35rem;line-height:1.35}.sort-select{border:1px solid var(--line);background:var(--surface);color:var(--ink);padding:8px 12px;border-radius:10px;font-size:.78rem;outline:none}
+    .lead-grid{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(260px,.85fr);gap:16px;margin-bottom:28px}.lead-card,.side-lead{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);overflow:hidden}.lead-card{padding:24px 26px;position:relative;min-height:220px;display:flex;flex-direction:column;justify-content:space-between}.lead-card:before{content:"";position:absolute;right:-65px;top:-95px;width:240px;height:240px;border-radius:50%;background:var(--accent-soft);z-index:0}.lead-card>*{position:relative}.lead-label{display:inline-flex;align-items:center;gap:7px;color:#9b641d;background:var(--accent-soft);border-radius:999px;padding:5px 10px;font-size:.72rem;font-weight:800;width:max-content}.lead-card h3{font-size:clamp(1.25rem,2.4vw,1.85rem);line-height:1.42;margin:16px 0 10px;max-width:780px}.lead-card p{color:var(--muted);margin:0;max-width:760px;font-size:.92rem}.lead-bottom{display:flex;align-items:center;justify-content:space-between;gap:14px;margin-top:20px}.lead-link{color:var(--blue);font-weight:800;text-decoration:none;font-size:.84rem}.lead-link:hover{text-decoration:underline}.side-lead{padding:19px 20px}.side-lead h3{font-size:.9rem;margin:0 0 12px}.mini-story{padding:12px 0;border-top:1px solid var(--line)}.mini-story:first-of-type{border-top:0;padding-top:0}.mini-story small{font-size:.68rem;color:var(--blue);font-weight:800}.mini-story p{margin:4px 0 0;font-size:.84rem;font-weight:700;line-height:1.5}
+    .content-grid{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:20px;align-items:start}.feed-list{display:grid;gap:12px}.news-card{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:18px 20px;box-shadow:var(--shadow);min-width:0}.card-top{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:9px}.card-tags{display:flex;align-items:center;gap:7px;flex-wrap:wrap}.category-tag,.coverage-tag,.translation-tag{display:inline-flex;align-items:center;border-radius:999px;padding:4px 9px;font-size:.68rem;font-weight:800}.category-tag{background:var(--surface-2);color:var(--blue);border:1px solid var(--line)}.coverage-tag{background:var(--accent-soft);color:#a56c24}.translation-tag{background:#eaf5ef;color:#217b53}[data-theme="dark"] .translation-tag{background:#173729;color:#8bd3b0}.card-time{font-size:.72rem;color:var(--muted);white-space:nowrap}.news-card h3{font-size:1.08rem;line-height:1.55;margin:0 0 8px;font-weight:800}.news-card .summary{font-size:.88rem;color:var(--muted);line-height:1.7;margin:0 0 14px}.card-bottom{display:flex;justify-content:space-between;align-items:center;gap:12px;border-top:1px solid var(--line);padding-top:12px}.sources{display:flex;align-items:center;flex-wrap:wrap;gap:7px;min-width:0}.source-link{font-size:.72rem;color:var(--blue);background:var(--surface-2);border:1px solid var(--line);border-radius:8px;text-decoration:none;padding:5px 9px;font-weight:700}.source-link:hover{border-color:var(--blue)}.bookmark{border:1px solid var(--line);background:var(--surface-2);color:var(--muted);border-radius:9px;padding:6px 10px;font-size:.78rem;white-space:nowrap}.bookmark.saved{color:#a56c24;background:var(--accent-soft);border-color:#e9c994}.sidebar{display:grid;gap:14px}.side-panel{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:17px 18px;box-shadow:var(--shadow)}.side-panel h3{margin:0 0 12px;font-size:.9rem}.stat-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}.stat-box{padding:12px;border-radius:12px;background:var(--surface-2)}.stat-box strong{display:block;font:800 1.35rem Inter,sans-serif}.stat-box span{font-size:.7rem;color:var(--muted)}.source-status{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:7px 0;border-top:1px solid var(--line);font-size:.72rem}.source-status:first-of-type{border-top:0}.status-ok{color:var(--green);font-weight:800}.status-fail{color:#c66e55;font-weight:800}.side-note{color:var(--muted);font-size:.76rem;line-height:1.6;margin:0}
+    .empty,.error{padding:42px 20px;text-align:center;background:var(--surface);border:1px dashed var(--line);border-radius:16px;color:var(--muted)}.empty strong,.error strong{display:block;color:var(--ink);font-size:1rem;margin-bottom:6px}.load-more-wrap{text-align:center;padding:18px}.load-more{border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:999px;padding:10px 20px;font-weight:800}.load-more:hover{border-color:var(--blue);color:var(--blue)}.footer{border-top:1px solid var(--line);margin-top:36px;padding-top:18px;color:var(--muted);font-size:.72rem;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}.footer strong{color:var(--ink)}
+    @media(max-width:900px){.content-grid{grid-template-columns:1fr}.sidebar{grid-template-columns:1fr 1fr}.lead-grid{grid-template-columns:1fr  .8fr}}
+    @media(max-width:650px){.masthead-inner{padding:15px 15px 14px}.brand-mark{width:40px;height:40px}.brand h1{font-size:1.2rem}.brand p{font-size:.58rem}.header-actions{gap:6px}.icon-btn,.lang-btn{padding:8px 10px;font-size:.72rem}.search-row{margin-top:14px}.refresh-btn{padding:0 12px;font-size:.78rem}.meta-inner{padding:9px 15px;align-items:flex-start;flex-direction:column;gap:3px}.meta-right{gap:10px}.page{padding:18px 14px 36px}.lead-grid{grid-template-columns:1fr}.lead-card{padding:20px;min-height:0}.side-lead{padding:16px}.section-heading{align-items:center}.section-heading h2{font-size:1.15rem}.news-card{padding:16px}.news-card h3{font-size:1rem}.card-bottom{align-items:flex-start}.sources{flex:1}.sidebar{grid-template-columns:1fr}.footer{flex-direction:column}}
+    @media(max-width:380px){.brand p{display:none}.brand h1{font-size:1.06rem}.icon-btn{padding:8px}.lang-btn{padding:8px}.header-actions{gap:4px}}
+  </style>
 </head>
 <body>
-<header>
-  <div class="header-inner">
-    <div class="top-bar">
-      <div class="brand">
-        <h1 id="app-title">අද පුවත්</h1>
-        <p id="stamp">පූරණය වෙමින්…</p>
+  <div class="topline"></div>
+  <header class="masthead">
+    <div class="masthead-inner">
+      <div class="masthead-row">
+        <div class="brand">
+          <div class="brand-mark" aria-hidden="true">අ</div>
+          <div><h1 id="brand-title">අද පුවත්</h1><p>THE DAILY NEWS BRIEF</p></div>
+        </div>
+        <div class="header-actions">
+          <button class="icon-btn" id="theme-toggle" type="button" aria-label="Toggle theme">☾</button>
+          <button class="lang-btn" id="lang-toggle" type="button">English</button>
+        </div>
       </div>
-      <div class="controls">
-        <button id="theme-toggle" class="btn-pill btn-icon" type="button">🌙</button>
-        <button id="lang-toggle" class="btn-pill" type="button">English</button>
+      <div class="search-row">
+        <label class="search-box"><span>⌕</span><input id="search" type="search" placeholder="පුවත් සොයන්න..." autocomplete="off"></label>
+        <button class="refresh-btn" id="refresh" type="button">↻ <span id="refresh-label">යාවත්කාලීන</span></button>
       </div>
     </div>
-    <div class="search-wrap">
-      <span class="search-icon">🔍</span>
-      <input id="search-input" type="search" placeholder="පුවත් සොයන්න...">
-    </div>
-  </div>
-</header>
-<div class="filters-bar"><div id="filters" class="filters-inner"></div></div>
-<main>
-  <div class="stats-row"><span id="count-label"></span></div>
-  <div id="list"></div>
-</main>
+  </header>
+
+  <div class="meta-strip"><div class="meta-inner">
+    <div class="live-state"><span class="live-dot"></span><span id="update-label">පුවත් ලබාගනිමින්...</span></div>
+    <div class="meta-right"><span id="story-total">—</span><span id="feed-total">—</span></div>
+  </div></div>
+
+  <main class="page">
+    <nav class="section-nav" id="categories" aria-label="News categories"></nav>
+    <section id="lead-section">
+      <div class="section-heading"><div><div class="eyebrow" id="top-eyebrow">EDITOR'S PICK</div><h2 id="top-title">අද වැදගත්ම පුවත්</h2></div></div>
+      <div class="lead-grid" id="lead-grid"></div>
+    </section>
+    <section>
+      <div class="section-heading">
+        <div><div class="eyebrow" id="feed-eyebrow">LATEST UPDATES</div><h2 id="feed-title">අලුත්ම පුවත්</h2></div>
+        <select class="sort-select" id="sort"><option value="important">වැදගත්ම පුවත්</option><option value="latest">අලුත්ම පුවත්</option></select>
+      </div>
+      <div class="content-grid">
+        <div><div class="feed-list" id="feed-list"><div class="empty">පුවත් පූරණය වෙමින්...</div></div><div class="load-more-wrap" id="load-more-wrap" hidden><button class="load-more" id="load-more" type="button">තවත් පුවත්</button></div></div>
+        <aside class="sidebar">
+          <section class="side-panel"><h3 id="overview-title">අද පුවත් සාරාංශය</h3><div class="stat-grid"><div class="stat-box"><strong id="stat-stories">—</strong><span id="stat-stories-label">පුවත්</span></div><div class="stat-box"><strong id="stat-sources">—</strong><span id="stat-sources-label">සක්‍රීය මූලාශ්‍ර</span></div></div></section>
+          <section class="side-panel"><h3 id="sources-title">මූලාශ්‍ර තත්ත්වය</h3><div id="source-status"><p class="side-note">තොරතුරු පූරණය වෙමින්...</p></div></section>
+          <section class="side-panel"><h3 id="about-title">මේ පුවත් එකතුව ගැන</h3><p class="side-note" id="about-note">විවිධ පුවත් මූලාශ්‍රවලින් ලැබෙන වාර්තා එකම තැනක එකතු කරයි. එකම සිදුවීම පිළිබඳ වාර්තා එකට පෙන්වීමට උත්සාහ කරයි. සම්පූර්ණ වාර්තාව කියවීමට මුල් මූලාශ්‍රය විවෘත කරන්න.</p></section>
+        </aside>
+      </div>
+    </section>
+    <footer class="footer"><span><strong>අද පුවත්</strong> · Daily News Brief</span><span id="footer-note">පුවත් මුල් ප්‍රකාශකයන්ට අයත්ය. සෑම පුවතකම මුල් මූලාශ්‍රයට සබැඳියක් ඇත.</span></footer>
+  </main>
 <script>
-if("serviceWorker" in navigator){
-  navigator.serviceWorker.getRegistrations().then(function(regs){
-    for(var i=0;i<regs.length;i++) regs[i].unregister();
-  });
-}
-
-var list=document.getElementById("list"),
-    stamp=document.getElementById("stamp"),
-    appTitle=document.getElementById("app-title"),
-    langBtn=document.getElementById("lang-toggle"),
-    themeBtn=document.getElementById("theme-toggle"),
-    searchInput=document.getElementById("search-input"),
-    filtersEl=document.getElementById("filters"),
-    countLabel=document.getElementById("count-label");
-
-function el(t,c,x){
-  var e=document.createElement(t);
-  if(c) e.className=c;
-  if(x!=null) e.textContent=x;
-  return e;
-}
-
-var newsData=null;
-var lang=localStorage.getItem("puwath_lang")||"si";
-var activeSource="ALL";
-var searchQuery="";
-
-var theme=localStorage.getItem("puwath_theme")||(window.matchMedia("(prefers-color-scheme:dark)").matches?"dark":"light");
-function applyTheme(){
-  document.documentElement.setAttribute("data-theme",theme);
-  themeBtn.textContent=theme==="dark"?"☀️":"🌙";
-}
-applyTheme();
-themeBtn.addEventListener("click",function(){
-  theme=theme==="dark"?"light":"dark";
-  localStorage.setItem("puwath_theme",theme);
-  applyTheme();
-});
-
-function timeAgo(isoStr,isEn){
-  try{
-    var diff=Math.max(0,(Date.now()-new Date(isoStr).getTime())/1000);
-    var mins=Math.floor(diff/60);
-    var hrs=Math.floor(mins/60);
-    var days=Math.floor(hrs/24);
-    if(days>0) return isEn?(days+"d ago"):("දින "+days+"කට පෙර");
-    if(hrs>0) return isEn?(hrs+"h ago"):("පැය "+hrs+"කට පෙර");
-    if(mins>0) return isEn?(mins+"m ago"):("මිනිත්තු "+mins+"කට පෙර");
-    return isEn?"Just now":"දැන්";
-  }catch(e){return "";}
-}
-
-function buildFilters(){
-  if(!newsData||!newsData.stories) return;
-  var isEn=lang==="en";
-  var sourcesMap={};
-  newsData.stories.forEach(function(s){
-    s.sources.forEach(function(src){ sourcesMap[src.name]=true; });
-  });
-
-  filtersEl.innerHTML="";
-  var allChip=el("button","filter-chip"+(activeSource==="ALL"?" active":""),isEn?"All Sources":"සියලුම පුවත්");
-  allChip.onclick=function(){activeSource="ALL";buildFilters();renderStories();};
-  filtersEl.append(allChip);
-
-  Object.keys(sourcesMap).forEach(function(name){
-    var chip=el("button","filter-chip"+(activeSource===name?" active":""),name);
-    chip.onclick=function(){activeSource=name;buildFilters();renderStories();};
-    filtersEl.append(chip);
-  });
-}
-
-function renderStories(){
-  if(!newsData) return;
-  var isEn=lang==="en";
-  list.innerHTML="";
-
-  var q=searchQuery.trim().toLowerCase();
-  var filtered=(newsData.stories||[]).filter(function(s){
-    var matchSource=activeSource==="ALL"||s.sources.some(function(src){return src.name===activeSource;});
-    if(!matchSource) return false;
-    if(!q) return true;
-    var t=(s.title+" "+(s.title_en||"")+" "+s.summary+" "+(s.summary_en||"")).toLowerCase();
-    return t.indexOf(q)!==-1;
-  });
-
-  countLabel.textContent=isEn?("Showing "+filtered.length+" stories"):("පුවත් "+filtered.length+"ක් පෙන්වයි");
-
-  if(!filtered.length){
-    list.append(el("p","empty",isEn?"No matching news found.":"ගැළපෙන පුවත් හමු වුණේ නැත."));
-    return;
+(function(){
+  'use strict';
+  const $ = (id) => document.getElementById(id);
+  const CATEGORY_KEYS = ['All','Sri Lanka','World','Sports','Technology','Business','Science','Saved'];
+  const SI = {
+    'All':'සියලුම පුවත්','Sri Lanka':'ශ්‍රී ලංකාව','World':'ලෝකය','Sports':'ක්‍රීඩා',
+    'Technology':'තාක්ෂණය','Business':'ව්‍යාපාර','Science':'විද්‍යාව','Saved':'සුරැකි පුවත්'
+  };
+  const UI = {
+    si:{top:'අද වැදගත්ම පුවත්',latest:'අලුත්ම පුවත්',important:'වැදගත්ම පුවත්',recent:'අලුත්ම පුවත්',search:'පුවත් සොයන්න...',refresh:'යාවත්කාලීන',loading:'පුවත් ලබාගනිමින්...',stories:'පුවත්',sources:'සක්‍රීය මූලාශ්‍ර',sourceTitle:'මූලාශ්‍ර තත්ත්වය',overview:'අද පුවත් සාරාංශය',about:'මේ පුවත් එකතුව ගැන',more:'තවත් පුවත්',none:'ගැළපෙන පුවත් හමු වුණේ නැහැ.',failed:'පුවත් ලබාගැනීමට නොහැකි වුණා.',retry:'නැවත උත්සාහ කරන්න',covered:'මූලාශ්‍ර',original:'මුල් භාෂාව',translated:'පරිවර්තනය',read:'මුල් පුවත කියවන්න ↗',save:'සුරකින්න',saved:'සුරකින ලදී',allSources:'සියලුම පුවත් මූලාශ්‍ර',lastUpdated:'යාවත්කාලීන කළේ',lead:'ප්‍රධාන පුවත',noSaved:'ඔයා තවම පුවත් සුරකිලා නැහැ.'},
+    en:{top:'Top stories today',latest:'Latest news',important:'Most important',recent:'Newest first',search:'Search news...',refresh:'Refresh',loading:'Loading news...',stories:'stories',sources:'active feeds',sourceTitle:'Feed status',overview:'Today at a glance',about:'About this digest',more:'Load more',none:'No matching stories found.',failed:'Could not load the news feed.',retry:'Try again',covered:'sources',original:'Original language',translated:'Translated',read:'Read original ↗',save:'Save',saved:'Saved',allSources:'news sources',lastUpdated:'Updated',lead:'Top story',noSaved:'You have not saved any stories yet.'}
+  };
+  let data = null, lang = localStorage.getItem('puwath_lang') || 'si';
+  let theme = localStorage.getItem('puwath_theme') || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+  let category = 'All', query = '', sortMode = 'important', visibleCount = 12;
+  let saved = new Set();
+  try { saved = new Set(JSON.parse(localStorage.getItem('puwath_saved') || '[]')); } catch (_) {}
+  const t = (key) => (UI[lang] && UI[lang][key]) || key;
+  const text = (value) => String(value == null ? '' : value);
+  const categoryName = (value) => lang === 'si' ? (SI[value] || value || 'වෙනත්') : (value || 'Other');
+  function escapeText(value){return text(value).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+  function applyTheme(){document.documentElement.dataset.theme=theme;$('theme-toggle').textContent=theme==='dark'?'☀':'☾';localStorage.setItem('puwath_theme',theme);}
+  function storyTitle(s){return lang==='en' ? (s.title_en || s.title || '') : (s.title || s.title_en || '');}
+  function storySummary(s){return lang==='en' ? (s.summary_en || s.summary || '') : (s.summary || s.summary_en || '');}
+  function sourceCount(s){return Number(s.count || (s.sources || []).length || 1);}
+  function ageLabel(iso){if(!iso)return '';const ms=Date.now()-new Date(iso).getTime();if(!Number.isFinite(ms))return '';const m=Math.max(0,Math.floor(ms/60000));if(m<1)return lang==='en'?'Just now':'දැන්';if(m<60)return lang==='en'?m+'m ago':'මිනිත්තු '+m+'කට පෙර';const h=Math.floor(m/60);if(h<24)return lang==='en'?h+'h ago':'පැය '+h+'කට පෙර';const d=Math.floor(h/24);return lang==='en'?d+'d ago':'දින '+d+'කට පෙර';}
+  function safeUrl(url){try{const u=new URL(url);return ['https:','http:'].includes(u.protocol)?u.href:'#';}catch(_){return '#';}}
+  function storiesFiltered(){
+    let rows = (data && Array.isArray(data.stories)) ? data.stories.slice() : [];
+    if(category==='Saved') rows=rows.filter(s=>saved.has(String(s.id || s.title)));
+    else if(category!=='All') rows=rows.filter(s=>(s.category || 'Other')===category);
+    if(query){const q=query.toLocaleLowerCase();rows=rows.filter(s=>[s.title,s.title_en,s.summary,s.summary_en,s.original_title,s.category,...(s.sources||[]).map(x=>x.name)].join(' ').toLocaleLowerCase().includes(q));}
+    rows.sort((a,b)=>sortMode==='latest' ? new Date(b.when||0)-new Date(a.when||0) : Number(b.score||b.count||0)-Number(a.score||a.count||0));
+    return rows;
   }
-
-  filtered.forEach(function(s){
-    var a=el("article",s.count>1?"featured":"");
-    var meta=el("div","card-meta");
-    if(s.count>1){
-      meta.append(el("span","badge",isEn?("🔥 Covered by "+s.count+" outlets"):("🔥 මූලාශ්‍ර "+s.count+"ක් වාර්තා කළා")));
-    }else{
-      meta.append(el("span","time-tag",(s.sources[0]&&s.sources[0].name)||""));
-    }
-    if(s.when){
-      meta.append(el("span","time-tag",timeAgo(s.when,isEn)));
-    }
-    a.append(meta);
-
-    var titleText=isEn?(s.title_en||s.title):s.title;
-    var summaryText=isEn?(s.summary_en||s.summary):s.summary;
-    a.append(el("h2",0,titleText));
-    if(summaryText && summaryText!==titleText){
-      a.append(el("p",0,summaryText));
-    }
-
-    var row=el("div","src-list");
-    s.sources.forEach(function(x){
-      var l=el("a","src-link","↗ "+x.name);
-      if(x.link && x.link.indexOf("http")===0){
-        l.href=x.link;
-        l.target="_blank";
-        l.rel="noopener";
-      }
-      row.append(l);
-    });
-    a.append(row);
-    list.append(a);
-  });
-}
-
-function renderAll(){
-  if(!newsData) return;
-  var isEn=lang==="en";
-  document.documentElement.lang=lang;
-  appTitle.textContent=isEn?"Today's News":"අද පුවත්";
-  langBtn.textContent=isEn?"සිංහල":"English";
-  searchInput.placeholder=isEn?"Search news...":"පුවත් සොයන්න...";
-
-  var g=new Date(newsData.generated);
-  stamp.textContent=(isEn?"Updated: ":"යාවත්කාලීන කළේ: ")+g.toLocaleString(isEn?"en-US":"si-LK",{dateStyle:"medium",timeStyle:"short",timeZone:"Asia/Colombo"});
-
-  buildFilters();
-  renderStories();
-}
-
-langBtn.addEventListener("click",function(){
-  lang=lang==="si"?"en":"si";
-  localStorage.setItem("puwath_lang",lang);
-  renderAll();
-});
-
-searchInput.addEventListener("input",function(e){
-  searchQuery=e.target.value;
-  renderStories();
-});
-
-fetch("news.json?"+Date.now()).then(function(r){return r.json();}).then(function(d){
-  newsData=d;
-  renderAll();
-}).catch(function(){
-  stamp.textContent="";
-  list.append(el("p","empty",lang==="en"?"Failed to load news.":"පුවත් පූරණය කළ නොහැකි විය."));
-});
+  function buildCategories(){
+    const root=$('categories');root.replaceChildren();
+    CATEGORY_KEYS.forEach(key=>{const btn=document.createElement('button');btn.type='button';btn.className='nav-chip'+(category===key?' active':'')+(key==='Saved'?' saved':'');btn.textContent=categoryName(key);btn.addEventListener('click',()=>{category=key;visibleCount=12;render();});root.append(btn);});
+  }
+  function sourceLinks(s){
+    const root=document.createElement('div');root.className='sources';
+    (s.sources||[]).slice(0,5).forEach(source=>{const a=document.createElement('a');a.className='source-link';a.href=safeUrl(source.link);a.target='_blank';a.rel='noopener noreferrer';a.textContent=source.name||'Source';root.append(a);});
+    if((s.sources||[]).length>5){const more=document.createElement('span');more.className='source-link';more.textContent='+'+((s.sources||[]).length-5);root.append(more);}
+    return root;
+  }
+  function createCard(s){
+    const article=document.createElement('article');article.className='news-card';
+    const top=document.createElement('div');top.className='card-top';
+    const tags=document.createElement('div');tags.className='card-tags';
+    const cat=document.createElement('span');cat.className='category-tag';cat.textContent=categoryName(s.category||'Other');tags.append(cat);
+    if(sourceCount(s)>1){const coverage=document.createElement('span');coverage.className='coverage-tag';coverage.textContent='✦ '+sourceCount(s)+' '+t('covered');tags.append(coverage);}
+    if(s.translation && s.translation[lang]===false){const original=document.createElement('span');original.className='translation-tag';original.textContent=t('original');tags.append(original);}
+    top.append(tags);const time=document.createElement('span');time.className='card-time';time.textContent=ageLabel(s.when);top.append(time);article.append(top);
+    const h=document.createElement('h3');h.textContent=storyTitle(s);article.append(h);
+    const summary=storySummary(s);if(summary && summary!==storyTitle(s)){const p=document.createElement('p');p.className='summary';p.textContent=summary;article.append(p);}
+    const bottom=document.createElement('div');bottom.className='card-bottom';bottom.append(sourceLinks(s));
+    const btn=document.createElement('button');btn.type='button';btn.className='bookmark'+(saved.has(String(s.id||s.title))?' saved':'');btn.textContent=saved.has(String(s.id||s.title))?'★ '+t('saved'):'☆ '+t('save');btn.addEventListener('click',()=>toggleSaved(s));bottom.append(btn);article.append(bottom);return article;
+  }
+  function toggleSaved(s){const key=String(s.id||s.title);if(saved.has(key))saved.delete(key);else saved.add(key);localStorage.setItem('puwath_saved',JSON.stringify([...saved]));render();}
+  function createLead(s){
+    const card=document.createElement('article');card.className='lead-card';
+    const label=document.createElement('span');label.className='lead-label';label.textContent='✦ '+t('lead');card.append(label);
+    const h=document.createElement('h3');h.textContent=storyTitle(s);card.append(h);
+    const p=document.createElement('p');p.textContent=storySummary(s);card.append(p);
+    const b=document.createElement('div');b.className='lead-bottom';const a=document.createElement('a');a.className='lead-link';a.href=safeUrl((s.sources||[])[0]?.link);a.target='_blank';a.rel='noopener noreferrer';a.textContent=t('read');b.append(a);const time=document.createElement('span');time.className='card-time';time.textContent=ageLabel(s.when);b.append(time);card.append(b);return card;
+  }
+  function renderLead(rows){
+    const section=$('lead-section'),grid=$('lead-grid');grid.replaceChildren();
+    if(category==='Saved'||query||category!=='All'||!rows.length){section.hidden=true;return;}section.hidden=false;
+    grid.append(createLead(rows[0]));
+    const side=document.createElement('div');side.className='side-lead';const h=document.createElement('h3');h.textContent=lang==='en'?'More headlines':'තවත් ප්‍රධාන පුවත්';side.append(h);
+    rows.slice(1,4).forEach(s=>{const item=document.createElement('div');item.className='mini-story';const small=document.createElement('small');small.textContent=categoryName(s.category||'Other')+' · '+ageLabel(s.when);const p=document.createElement('p');p.textContent=storyTitle(s);item.append(small,p);side.append(item);});grid.append(side);
+  }
+  function renderStatus(){
+    const status=(data&&data.status)||{};const list=Object.entries(status);$('source-status').replaceChildren();
+    const successful=list.filter(([,v])=>String(v).startsWith('OK')).length;
+    list.sort((a,b)=>Number(String(b[1]).startsWith('OK'))-Number(String(a[1]).startsWith('OK'))||a[0].localeCompare(b[0]));
+    list.slice(0,10).forEach(([name,value])=>{const row=document.createElement('div');row.className='source-status';const n=document.createElement('span');n.textContent=name;const v=document.createElement('span');const ok=String(value).startsWith('OK');v.className=ok?'status-ok':'status-fail';v.textContent=ok?'● '+String(value).replace('OK · ',''):'○';row.append(n,v);$('source-status').append(row);});
+    if(list.length>10){const note=document.createElement('p');note.className='side-note';note.textContent=(list.length-10)+' more feeds';$('source-status').append(note);}
+    $('stat-sources').textContent=successful;
+  }
+  function render(){
+    const isEn=lang==='en';document.documentElement.lang=lang;$('brand-title').textContent=isEn?'Daily News':'අද පුවත්';$('lang-toggle').textContent=isEn?'සිංහල':'English';$('search').placeholder=t('search');$('refresh-label').textContent=t('refresh');$('top-title').textContent=t('top');$('feed-title').textContent=category==='Saved'?t('noSaved'):t('latest');$('overview-title').textContent=t('overview');$('sources-title').textContent=t('sourceTitle');$('about-title').textContent=t('about');$('stat-stories-label').textContent=t('stories');$('stat-sources-label').textContent=t('sources');$('sort').options[0].textContent=t('important');$('sort').options[1].textContent=t('recent');$('load-more').textContent=t('more');$('footer-note').textContent=isEn?'Headlines and excerpts belong to their publishers. Open the source link for the full report.':'පුවත් මුල් ප්‍රකාශකයන්ට අයත්ය. සම්පූර්ණ වාර්තාව කියවීමට මුල් මූලාශ්‍රය විවෘත කරන්න.';
+    buildCategories();const rows=storiesFiltered();renderLead(rows);$('stat-stories').textContent=rows.length;$('story-total').textContent=rows.length+' '+t('stories');
+    const total=data?`${data.active_feeds||0}/${data.feed_count||0} ${t('sources')}`:'—';$('feed-total').textContent=total;
+    const list=$('feed-list');list.replaceChildren();
+    if(!rows.length){const empty=document.createElement('div');empty.className='empty';const strong=document.createElement('strong');strong.textContent=category==='Saved'?t('noSaved'):t('none');empty.append(strong,document.createTextNode(query?'Try another search.':''));list.append(empty);$('load-more-wrap').hidden=true;}
+    else{rows.slice(0,visibleCount).forEach(s=>list.append(createCard(s)));$('load-more-wrap').hidden=rows.length<=visibleCount;}
+    renderStatus();
+  }
+  async function loadNews(showMessage=true){
+    const refresh=$('refresh');refresh.disabled=true;refresh.classList.add('loading');
+    if(showMessage){$('update-label').textContent=t('loading');}
+    try{
+      const response=await fetch('./news.json?ts='+Date.now(),{cache:'no-store'});if(!response.ok)throw new Error('HTTP '+response.status);
+      const incoming=await response.json();if(!incoming||!Array.isArray(incoming.stories))throw new Error('Invalid news.json');data=incoming;
+      const date=new Date(data.generated);$('update-label').textContent=lang==='en'?t('lastUpdated')+': '+date.toLocaleString('en-US',{dateStyle:'medium',timeStyle:'short',timeZone:'Asia/Colombo'}):t('lastUpdated')+': '+date.toLocaleString('si-LK',{dateStyle:'medium',timeStyle:'short',timeZone:'Asia/Colombo'});
+      render();
+    }catch(error){console.error(error);$('update-label').textContent=t('failed');const list=$('feed-list');if(!data){list.replaceChildren();const errorBox=document.createElement('div');errorBox.className='error';const strong=document.createElement('strong');strong.textContent=t('failed');const p=document.createElement('p');p.textContent='news.json file එක තවම generate වී නැති විය හැක.';const retry=document.createElement('button');retry.className='load-more';retry.textContent=t('retry');retry.onclick=()=>loadNews(true);errorBox.append(strong,p,retry);list.append(errorBox);}}
+    finally{refresh.disabled=false;refresh.classList.remove('loading');}
+  }
+  $('theme-toggle').addEventListener('click',()=>{theme=theme==='dark'?'light':'dark';applyTheme();});
+  $('lang-toggle').addEventListener('click',()=>{lang=lang==='si'?'en':'si';localStorage.setItem('puwath_lang',lang);render();});
+  $('search').addEventListener('input',event=>{query=event.target.value.trim();visibleCount=12;render();});
+  $('refresh').addEventListener('click',()=>loadNews(true));
+  $('sort').addEventListener('change',event=>{sortMode=event.target.value;render();});
+  $('load-more').addEventListener('click',()=>{visibleCount+=12;render();});
+  applyTheme();
+  if('serviceWorker' in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(err=>console.warn('Service worker:',err)));}
+  loadNews(true);
+  window.setInterval(()=>loadNews(false),10*60*1000);
+})();
 </script>
 </body>
 </html>
