@@ -1,15 +1,16 @@
 #!/usr/bin/env python3
-"""Fetch Sinhala news RSS feeds, drop gossip/clickbait, rank by how many
-outlets cover the same story, and write site/news.json. Standard library only."""
-import json, re, sys, html, urllib.request, urllib.parse, datetime as dt
+"""Fetch Sinhala news RSS feeds, translate to both Sinhala & English,
+rank by how many outlets cover the same story, and write site/news.json."""
+import json, re, sys, html, time, urllib.request, urllib.parse, datetime as dt
 import xml.etree.ElementTree as ET
 from email.utils import parsedate_to_datetime
 
 FEEDS = [
     ("අද දෙරණ",     "https://" + "sinhala.adaderana.lk/rss.php",     "site:sinhala.adaderana.lk"),
     ("BBC සිංහල",   "https://" + "feeds.bbci.co.uk/sinhala/rss.xml", None),
-    ("ලංකා පුවත්",   "https://" + "sinhala.lankapuvath.lk/feed/",     "site:sinhala.lankapuvath.lk"),
     ("දිනමිණ",      "https://" + "www.dinamina.lk/feed/",            "site:dinamina.lk"),
+    ("හිරු නිව්ස්",   "https://" + "www.hirunews.lk/rss/sinhala.xml",  "site:hirunews.lk"),
+    ("ලංකා පුවත්",   "https://" + "sinhala.lankapuvath.lk/feed/",     "site:sinhala.lankapuvath.lk"),
     ("Newswire",    "https://" + "sinhala.newswire.lk/feed/",        None),
     ("Lanka Truth", "https://" + "https://lankatruth.com",     None),
 ]
@@ -36,6 +37,20 @@ def fetch(url):
 def gnews_url(query):
     q = urllib.parse.quote(query)
     return "https://" + f"https://google.com{q}&hl=si&gl=LK&ceid=LK:si"
+
+def translate_text(text, target_lang):
+    if not text or not text.strip():
+        return ""
+    try:
+        q = urllib.parse.quote(text[:450])
+        url = "https://" + f"https://googleapis.com{target_lang}&dt=t&q={q}"
+        data = json.loads(fetch(url).decode("utf-8"))
+        return "".join(part[0] for part in data[0] if part[0])
+    except Exception:
+        return text
+
+def has_sinhala(text):
+    return bool(re.search(r"[\u0D80-\u0DFF]", text))
 
 def parse(xml_bytes, source, is_gnews=False):
     root, out = ET.fromstring(xml_bytes), []
@@ -98,9 +113,31 @@ def main():
     stories = []
     for c in sorted(clusters, key=score, reverse=True)[:TOP_N]:
         best = max(c["items"], key=lambda i: len(i["summary"]))
+        raw_title = c["items"][0]["title"]
+        raw_summary = best["summary"]
+
+        if has_sinhala(raw_title):
+            title_si = raw_title
+            title_en = translate_text(raw_title, "en")
+        else:
+            title_si = translate_text(raw_title, "si")
+            title_en = raw_title
+
+        if raw_summary == raw_title:
+            summary_si, summary_en = title_si, title_en
+        elif has_sinhala(raw_summary):
+            summary_si = raw_summary
+            summary_en = translate_text(raw_summary, "en")
+        else:
+            summary_si = translate_text(raw_summary, "si")
+            summary_en = raw_summary
+
+        time.sleep(0.15)
         stories.append(dict(
-            title=c["items"][0]["title"],
-            summary=best["summary"],
+            title=title_si,
+            title_en=title_en,
+            summary=summary_si,
+            summary_en=summary_en,
             sources=[dict(name=i["source"], link=i["link"]) for i in c["items"]],
             count=len({i["source"] for i in c["items"]}),
             when=max(i["when"] for i in c["items"]).isoformat()
